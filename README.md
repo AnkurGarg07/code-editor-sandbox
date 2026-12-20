@@ -29,11 +29,11 @@
 | Styling       | TailwindCSS, ShadCN UI                       |
 | Language      | TypeScript                                   |
 | Auth          | NextAuth (Google + GitHub OAuth)             |
+| Database      | PostgreSQL with Drizzle ORM                 |
 | Editor        | Monaco Editor                                |
 | AI Suggestion | Ollama (LLMs running locally via Docker)     |
 | Runtime       | WebContainers                                |
 | Terminal      | xterm.js                                     |
-| Database      | MongoDB (via DATABASE_URL)                   |
 
 ---
 
@@ -68,7 +68,6 @@ AUTH_GOOGLE_ID=your_google_client_id
 AUTH_GOOGLE_SECRET=your_google_secret
 AUTH_GITHUB_ID=your_github_client_id
 AUTH_GITHUB_SECRET=your_github_secret
-DATABASE_URL=your_mongodb_connection_string
 NEXTAUTH_URL=http://localhost:3000
 ```
 
