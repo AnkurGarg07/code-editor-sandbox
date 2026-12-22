@@ -93,47 +93,9 @@ export const accounts = pgTable(
   ],
 );
 
-// Database sessions
-export const sessions = pgTable("session", {
-  sessionToken: text("sessionToken").primaryKey(),
-
-  userId: text("userId")
-    .notNull()
-    .references(() => users.id, {
-      onDelete: "cascade",
-    }),
-
-  expires: timestamp("expires", {
-    mode: "date",
-  }).notNull(),
-});
-
-// Verification tokens
-export const verificationTokens = pgTable(
-  "verificationToken",
-  {
-    identifier: text("identifier").notNull(),
-
-    token: text("token").notNull(),
-
-    expires: timestamp("expires", {
-      mode: "date",
-    }).notNull(),
-  },
-  (table) => [
-    primaryKey({
-      columns: [
-        table.identifier,
-        table.token,
-      ],
-    }),
-  ],
-);
-
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),
-  sessions: many(sessions),
 }));
 
 // Account relations
