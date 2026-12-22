@@ -7,8 +7,6 @@ import { db } from "@/db";
 import {
   users,
   accounts,
-  sessions,
-  verificationTokens,
 } from "@/db/schema";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
@@ -17,8 +15,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: DrizzleAdapter(db, {
     usersTable: users,
     accountsTable: accounts,
-    sessionsTable: sessions,
-    verificationTokensTable: verificationTokens,
   }),
 
   session: {

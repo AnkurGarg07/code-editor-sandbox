@@ -1,9 +1,7 @@
-export { auth as proxy } from "@/auth"
 import NextAuth from "next-auth";
 import authConfig from "./auth.config";
 
 import {
-  publicRoutes,
   authRoutes,
   apiAuthPrefix,
   DEFAULT_LOGIN_REDIRECT,
@@ -19,10 +17,6 @@ export default auth((req) => {
 
   const isApiAuthRoute =
     nextUrl.pathname.startsWith(apiAuthPrefix);
-
-  const isPublicRoute = publicRoutes.includes(
-    nextUrl.pathname
-  );
 
   const isAuthRoute = authRoutes.includes(
     nextUrl.pathname
@@ -53,7 +47,7 @@ export default auth((req) => {
     );
 
     return Response.redirect(
-      new URL(`/login?callbackUrl=${callbackUrl}`, nextUrl)
+      new URL(`/auth/login?callbackUrl=${callbackUrl}`, nextUrl)
     );
   }
 
