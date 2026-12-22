@@ -1,12 +1,12 @@
 export const publicRoutes = [
   "/",
-  "/login",
+  "/auth/login",
   "/register",
   "/forgot-password",
 ];
 
 export const authRoutes = [
-  "/login",
+  "/auth/login",
   "/register",
 ];
 
@@ -18,4 +18,4 @@ export const protectedRoutes = [
 
 export const apiAuthPrefix = "/api/auth";
 
-export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
+export const DEFAULT_LOGIN_REDIRECT = "/";
