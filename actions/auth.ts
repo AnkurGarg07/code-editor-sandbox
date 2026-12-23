@@ -11,5 +11,5 @@ export async function loginWithGitHub() {
 }
 
 export async function logout() {
-  await signOut();
+  await signOut({ redirectTo: "/auth/login" });
 }
