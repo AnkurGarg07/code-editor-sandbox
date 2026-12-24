@@ -22,6 +22,13 @@
       "when": 1798100646545,
       "tag": "0002_bizarre_kree",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798114906749,
+      "tag": "0003_flawless_starhawk",
+      "breakpoints": true
     }
   ]
 }
