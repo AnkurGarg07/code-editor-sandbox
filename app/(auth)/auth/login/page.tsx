@@ -1,4 +1,4 @@
-import { loginWithGoogle, loginWithGitHub } from "@/actions/auth";
+import { loginWithGoogle, loginWithGitHub } from "@/modules/auth/actions/auth";
 import { BrandLogo } from "@/components/brand-logo";
 
 const stacks = [
