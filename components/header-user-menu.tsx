@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 
-import { logout } from "@/actions/auth";
+import { logout } from "@/modules/auth/actions/auth";
 import {
   Avatar,
   AvatarFallback,

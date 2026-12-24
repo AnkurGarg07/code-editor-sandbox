@@ -7,7 +7,6 @@ import { auth } from "@/auth";
 import { accounts } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 
-// Get currently logged-in user
 export async function getCurrentUser() {
   const session = await auth();
 
