@@ -5,23 +5,45 @@ import {
   timestamp,
   integer,
   primaryKey,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 import { relations } from "drizzle-orm";
 
+// ==========================================
+// ENUMS
+// ==========================================
+
 // User roles
-export const userRoleEnum = pgEnum("user_role", [
-  "free",
-  "premium",
-  "admin",
+export const userRoleEnum = pgEnum("user_role", ["free", "premium", "admin"]);
+
+// Subscription status
+export const subscriptionStatusEnum = pgEnum("subscription_status", [
+  "inactive",
+  "active",
+  "cancelled",
+  "expired",
+  "past_due",
 ]);
 
-// Users table
+// Playground templates
+export const templateEnum = pgEnum("template", [
+  "React",
+  "Vue",
+  "Angular",
+  "Express",
+  "Hono",
+  "NextJs",
+]);
+
+// ==========================================
+// USERS TABLE
+// ==========================================
+
 export const users = pgTable("user", {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-
   name: text("name"),
 
   email: text("email").unique(),
@@ -32,11 +54,11 @@ export const users = pgTable("user", {
 
   image: text("image"),
 
-  // RBAC role
+  // RBAC
   role: userRoleEnum("role").default("free").notNull(),
 
-  // Premium subscription information
-  subscriptionStatus: text("subscription_status")
+  // Subscription information
+  subscriptionStatus: subscriptionStatusEnum("subscription_status")
     .default("inactive")
     .notNull(),
 
@@ -44,16 +66,18 @@ export const users = pgTable("user", {
     mode: "date",
   }),
 
-  createdAt: timestamp("created_at")
-    .defaultNow()
-    .notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 
   updatedAt: timestamp("updated_at")
     .defaultNow()
+    .$onUpdate(() => new Date())
     .notNull(),
 });
 
-// OAuth accounts
+// ==========================================
+// OAUTH ACCOUNTS TABLE
+// ==========================================
+
 export const accounts = pgTable(
   "account",
   {
@@ -85,23 +109,60 @@ export const accounts = pgTable(
   },
   (table) => [
     primaryKey({
-      columns: [
-        table.provider,
-        table.providerAccountId,
-      ],
+      columns: [table.provider, table.providerAccountId],
     }),
   ],
 );
 
+// ==========================================
+// PLAYGROUND TABLE
+// ==========================================
+
+export const playground = pgTable("playground", {
+  id: uuid("id").primaryKey().defaultRandom(),
+
+  name: text("name").notNull(),
+
+  description: text("description"),
+
+  template: templateEnum("template").notNull(),
+
+  userId: text("userId")
+  .notNull()
+  .references(() => users.id, {
+    onDelete: "cascade",
+  }),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+// ==========================================
+// RELATIONS
+// ==========================================
+
 // User relations
 export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),
+  playgrounds: many(playground),
 }));
 
 // Account relations
 export const accountsRelations = relations(accounts, ({ one }) => ({
   user: one(users, {
     fields: [accounts.userId],
+    references: [users.id],
+  }),
+}));
+
+// Playground relations
+export const playgroundRelations = relations(playground, ({ one }) => ({
+  user: one(users, {
+    fields: [playground.userId],
     references: [users.id],
   }),
 }));
