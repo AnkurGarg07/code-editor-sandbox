@@ -1,9 +1,8 @@
 import { Suspense } from "react";
-import { logout } from "@/actions/auth";
 import { auth } from "@/auth";
 import { BrandLogo } from "@/components/brand-logo";
+import { HeaderUserMenu } from "@/components/header-user-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LogOut } from "lucide-react";
 
 async function HeaderAuthState() {
   const session = await auth();
@@ -21,21 +20,11 @@ async function HeaderAuthState() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-sm font-medium text-foreground">
-        Welcome, {user.name ?? user.email ?? "there"}
-      </span>
-      <form action={logout}>
-        <button
-          type="submit"
-          aria-label="Log out"
-          title="Log out"
-          className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <LogOut className="size-4" aria-hidden="true" />
-        </button>
-      </form>
-    </div>
+    <HeaderUserMenu
+      image={user.image}
+      name={user.name}
+      email={user.email}
+    />
   );
 }
 
@@ -64,7 +53,7 @@ export function SiteHeader() {
             fallback={
               <span
                 aria-hidden="true"
-                className="h-9 w-16 animate-pulse rounded-full bg-muted"
+                className="size-9 animate-pulse rounded-full bg-muted"
               />
             }
           >
