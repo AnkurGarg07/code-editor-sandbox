@@ -119,7 +119,7 @@ export default function LoginPage() {
   const button = `flex h-12 w-full items-center justify-center gap-3 rounded-full px-5 text-sm font-medium transition-colors ${focus}`;
 
   return (
-    <main className="flex flex-1 flex-col bg-background text-foreground">
+    <main className="flex flex-1 flex-col bg-hero-background text-foreground">
       <section
         id="features"
         className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-12 lg:grid-cols-[2fr_3fr] lg:gap-16"
@@ -164,7 +164,7 @@ export default function LoginPage() {
         </div>
       </section>
 
-      <footer className="border-t border-border bg-background">
+      <footer className="border-t border-border bg-hero-background">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-muted-foreground sm:flex-row">
           <BrandLogo />
           <p>Your code. Your environment. Anywhere.</p>
