@@ -73,9 +73,9 @@ interface EditProjectData {
 
 export default function ProjectTable({
   projects,
-  onUpdateProject,
-  onDeleteProject,
-  onDuplicateProject,
+//   onUpdateProject,
+//   onDeleteProject,
+//   onDuplicateProject,
 
 }: ProjectTableProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -135,7 +135,7 @@ export default function ProjectTable({
                       href={`/playground/${project.id}`}
                       className="hover:underline"
                     >
-                      <span className="font-semibold">{project.title}</span>
+                      <span className="font-semibold">{project.name}</span>
                     </Link>
                     <span className="text-sm text-gray-500 line-clamp-1">
                       {project.description}
@@ -179,10 +179,10 @@ export default function ProjectTable({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuItem onClick={() => handleMarkasFavorite(project)}>
-                        <MarkedToggleBtn
+                        {/* <MarkedToggleBtn
                           isMarked={project.Starmark.length > 0 && project.Starmark[0].isMarked}
                           onClick={() => handleMarkasFavorite(project)}
-                        />
+                        /> */}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => window.location.assign(`/playground/${project.id}`)}
@@ -296,7 +296,7 @@ export default function ProjectTable({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Project</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{selectedProject?.title}"? This
+              Are you sure you want to delete "{selectedProject?.name}"? This
               action cannot be undone. All files and data associated with this
               project will be permanently removed.
             </AlertDialogDescription>
