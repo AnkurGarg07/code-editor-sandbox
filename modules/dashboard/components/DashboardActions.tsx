@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { CtaCard } from "./CtaCard"
 import { TemplateSelectingModal } from "./TemplateSelectingModal";
+import { ImportRepositoryDialog } from "./ImportRepositoryDialog";
 
 const tiles = [
   ["React", "bg-[#b9e3ff] rounded-xl"], ["Next", "bg-white rounded-full"], ["Vue", "bg-[#a9c2ab] rounded-t-full"], ["Hono", "bg-[#ff8f6b] rounded-xl"],
@@ -48,17 +49,18 @@ export const base =
 
 export default function DashboardActions() {
    const [isModalOpen, setIsModalOpen] = useState(false)
+   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false)
  
   const handleAddNew = () => setIsModalOpen(true)
 
  const handleInitialize = async (project:any) => {
     // TODO: move your current "Add New" logic here
     // You get: project.name, project.description, project.template
-    console.log(project)
+    console.log("my project is", project)
   }
  
   const handleAddRepo = () => {
-    // TODO: move your current "Add Repo" logic here
+    setIsImportDialogOpen(true)
   }
 
   return (
@@ -70,6 +72,12 @@ export default function DashboardActions() {
         onClose={() => setIsModalOpen(false)}
         onInitialize={handleInitialize}
       />
+      {isImportDialogOpen && (
+        <ImportRepositoryDialog
+          open={isImportDialogOpen}
+          onClose={() => setIsImportDialogOpen(false)}
+        />
+      )}
     </div>
   )
 }
