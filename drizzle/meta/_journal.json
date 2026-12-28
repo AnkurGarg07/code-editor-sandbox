@@ -29,6 +29,20 @@
       "when": 1798114906749,
       "tag": "0003_flawless_starhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798447083710,
+      "tag": "0004_tiny_rafael_vega",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798449725280,
+      "tag": "0005_perpetual_inertia",
+      "breakpoints": true
     }
   ]
 }

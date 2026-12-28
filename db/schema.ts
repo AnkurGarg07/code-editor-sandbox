@@ -28,12 +28,12 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", [
 
 // Playground templates
 export const templateEnum = pgEnum("template", [
-  "React",
-  "Vue",
-  "Angular",
-  "Express",
-  "Hono",
-  "NextJs",
+  "REACT",
+  "VUE",
+  "ANGULAR",
+  "EXPRESS",
+  "HONO",
+  "NEXTJS",
 ]);
 
 // ==========================================
@@ -142,6 +142,34 @@ export const playground = pgTable("playground", {
 });
 
 // ==========================================
+// STAR MARKS TABLE
+// ==========================================
+
+export const starMark = pgTable(
+  "star_mark",
+  {
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, {
+        onDelete: "cascade",
+      }),
+
+    playgroundId: uuid("playgroundId")
+      .notNull()
+      .references(() => playground.id, {
+        onDelete: "cascade",
+      }),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.userId, table.playgroundId],
+    }),
+  ],
+);
+
+// ==========================================
 // RELATIONS
 // ==========================================
 
@@ -149,6 +177,7 @@ export const playground = pgTable("playground", {
 export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),
   playgrounds: many(playground),
+  starMarks: many(starMark),
 }));
 
 // Account relations
@@ -160,9 +189,22 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 }));
 
 // Playground relations
-export const playgroundRelations = relations(playground, ({ one }) => ({
+export const playgroundRelations = relations(playground, ({ one, many }) => ({
   user: one(users, {
     fields: [playground.userId],
     references: [users.id],
+  }),
+  starMarks: many(starMark),
+}));
+
+// Star mark relations
+export const starMarkRelations = relations(starMark, ({ one }) => ({
+  user: one(users, {
+    fields: [starMark.userId],
+    references: [users.id],
+  }),
+  playground: one(playground, {
+    fields: [starMark.playgroundId],
+    references: [playground.id],
   }),
 }));
