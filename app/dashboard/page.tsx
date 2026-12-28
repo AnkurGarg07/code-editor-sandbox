@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAllPlaygroundsForCurrentUser } from "@/modules/dashboard/actions";
+import { deletePlaygroundForCurrentUser, duplicatePlaygroundForCurrentUser, getAllPlaygroundsForCurrentUser, updatePlaygroundForCurrentUser } from "@/modules/dashboard/actions";
 
 import EmptyState from "@/modules/dashboard/components/EmptyState";
 
@@ -15,7 +15,10 @@ async function DashboardProjects() {
       {playgrounds.length === 0 ? (
         <EmptyState />
       ) : (
-        <ProjectTable projects={playgrounds}/>
+        <ProjectTable projects={playgrounds}
+        onUpdateProject={updatePlaygroundForCurrentUser}
+        onDeleteProject={deletePlaygroundForCurrentUser}
+        onDuplicateProject={duplicatePlaygroundForCurrentUser}/>
 
       )}
     </div>

@@ -3,6 +3,10 @@ import { useState } from "react";
 import { CtaCard } from "./CtaCard"
 import { TemplateSelectingModal } from "./TemplateSelectingModal";
 import { ImportRepositoryDialog } from "./ImportRepositoryDialog";
+import type { projectData } from "../types";
+import { useRouter } from "next/navigation";
+import { createPlaygroundForCurrentUser } from "../actions";
+import { toast } from "sonner";
 
 const tiles = [
   ["React", "bg-[#b9e3ff] rounded-xl"], ["Next", "bg-white rounded-full"], ["Vue", "bg-[#a9c2ab] rounded-t-full"], ["Hono", "bg-[#ff8f6b] rounded-xl"],
@@ -50,13 +54,23 @@ export const base =
 export default function DashboardActions() {
    const [isModalOpen, setIsModalOpen] = useState(false)
    const [isImportDialogOpen, setIsImportDialogOpen] = useState(false)
+   const router=useRouter()
  
   const handleAddNew = () => setIsModalOpen(true)
 
- const handleInitialize = async (project:any) => {
-    // TODO: move your current "Add New" logic here
-    // You get: project.name, project.description, project.template
-    console.log("my project is", project)
+  const handleInitialize = async (project:projectData) => {
+    try{
+       const res=await createPlaygroundForCurrentUser(project)
+       toast.success("Playground created successfully")
+       router.push(`/playground/${res.id}`)
+       router.refresh()
+
+    }
+    catch(err){
+      console.error("Error creating playground:", err)
+      toast.error("Failed to create playground")
+      throw err
+    }  
   }
  
   const handleAddRepo = () => {
