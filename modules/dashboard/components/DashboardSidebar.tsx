@@ -78,8 +78,7 @@ export function DashboardSidebar({
     <Sidebar
       variant="inset"
       collapsible="icon"
-      // Keeps the fixed sidebar below the 4rem navbar
-      style={{ top: "4rem", height: "calc(100svh - 4rem)" }}
+      style={{ top: "5rem", height: "calc(100svh - 5rem)" }}
     >
       <SidebarHeader>
         <SidebarTrigger />

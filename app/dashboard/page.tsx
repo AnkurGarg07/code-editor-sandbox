@@ -11,7 +11,7 @@ async function DashboardProjects() {
   const playgrounds = await getAllPlaygroundsForCurrentUser();
 
   return (
-    <div className="mt-10 flex flex-col justify-center items-center w-full">
+    <div className="mt-10 flex w-full min-w-0 flex-col items-center justify-center">
       {playgrounds.length === 0 ? (
         <EmptyState />
       ) : (
@@ -41,11 +41,8 @@ function DashboardProjectsFallback() {
 
 const DashboardPage = () => {
   return (
-    <div className="flex flex-col justify-start items-center min-h-screen mx-auto max-w-7xl px-4 py-10">
-      {/* <AddNewBtn />
-        <AddRepo /> */}
+    <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-7xl flex-col items-center justify-start px-4 py-10 ">
       <DashboardActions />
-
       <Suspense fallback={<DashboardProjectsFallback />}>
         <DashboardProjects />
       </Suspense>

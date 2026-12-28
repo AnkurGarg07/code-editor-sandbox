@@ -28,7 +28,7 @@ function DashboardSidebarFallback() {
     <Sidebar
       variant="inset"
       collapsible="icon"
-      style={{ top: "4rem", height: "calc(100svh - 4rem)" }}
+      style={{ top: "5rem", height: "calc(100svh - 5rem)" }}
       aria-hidden="true"
     >
       <SidebarHeader>
@@ -49,11 +49,16 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   return (
-    <SidebarProvider style={{ minHeight: "calc(100svh - 4rem)" }}>
+    <SidebarProvider
+      className="has-data-[variant=inset]:bg-hero-background"
+      style={{ minHeight: "calc(100svh - 5rem)" }}
+    >
       <Suspense fallback={<DashboardSidebarFallback />}>
         <DashboardSidebarContent />
       </Suspense>
-      <SidebarInset className="m-0">{children}</SidebarInset>
+      <SidebarInset className="m-0 min-w-0 bg-hero-background">
+        {children}
+      </SidebarInset>
     </SidebarProvider>
   )
 }

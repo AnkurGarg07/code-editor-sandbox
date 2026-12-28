@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { RouteAwareSiteHeader } from "@/components/route-aware-site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner"
@@ -27,15 +29,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="flex min-h-screen flex-col bg-hero-background">
+      <body className="flex min-h-screen min-w-0 flex-col bg-hero-background">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <SiteHeader />
-         <main className="flex-1">{children}</main>
+          <Suspense fallback={null}>
+            <RouteAwareSiteHeader>
+              <SiteHeader />
+            </RouteAwareSiteHeader>
+          </Suspense>
+          <div className="min-w-0 flex-1">{children}</div>
           <Toaster />
         </ThemeProvider>
       </body>

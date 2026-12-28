@@ -78,7 +78,7 @@ export default function DashboardActions() {
   }
 
   return (
-    <div className="grid w-full gap-6 p-6 md:grid-cols-2">
+    <div className="grid w-full min-w-0 grid-cols-1 gap-6 p-6 lg:grid-cols-2">
        <CtaCard title="Create from scratch" text="Pick a template and start coding in a new playground." hotkey="N" color="bg-[#c6f24e]" art={<CreateArt />} onClick={handleAddNew} />
       <CtaCard title="Import a repository" text="Bring in code from GitHub and keep working on it." hotkey="I" color="bg-[#c3b5ff]" art={<ImportArt />} onClick={handleAddRepo} />
       <TemplateSelectingModal
