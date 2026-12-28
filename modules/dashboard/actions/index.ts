@@ -1,7 +1,7 @@
 "use server";
 import type { Template } from "../types";
 import { db } from "@/db";
-import { playground, users } from "@/db/schema";
+import { playground, starMark, users } from "@/db/schema";
 import { getCurrentUser } from "@/modules/auth/actions/user";
 import { eq, desc, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -32,16 +32,98 @@ export const getAllPlaygroundsForCurrentUser = async () => {
           createdAt: users.createdAt,
           updatedAt: users.updatedAt,
         },
+        favoritePlaygroundId: starMark.playgroundId,
       })
       .from(playground)
       .innerJoin(users, eq(playground.userId, users.id))
+      .leftJoin(
+        starMark,
+        and(
+          eq(starMark.playgroundId, playground.id),
+          eq(starMark.userId, currentUser.id),
+        ),
+      )
       .where(eq(playground.userId, currentUser.id))
       .orderBy(desc(playground.createdAt));
-    return playgrounds;
+    return playgrounds.map(({ favoritePlaygroundId, ...project }) => ({
+      ...project,
+      isFavorite: favoritePlaygroundId !== null,
+    }));
   } catch (error) {
     console.error("Error fetching user playgrounds:", error);
     return [];
   }
+};
+
+export const getFavoritePlaygroundsForCurrentUser = async () => {
+  const currentUser = await getCurrentUser();
+  if (!currentUser?.id) {
+    return [];
+  }
+
+  return db
+    .select({
+      id: playground.id,
+      name: playground.name,
+      template: playground.template,
+    })
+    .from(starMark)
+    .innerJoin(
+      playground,
+      and(
+        eq(playground.id, starMark.playgroundId),
+        eq(playground.userId, currentUser.id),
+      ),
+    )
+    .where(eq(starMark.userId, currentUser.id))
+    .orderBy(desc(starMark.createdAt));
+};
+
+export const setPlaygroundFavoriteForCurrentUser = async (
+  playgroundId: string,
+  isFavorite: boolean,
+) => {
+  const currentUser = await getCurrentUser();
+  if (!currentUser?.id) {
+    throw new Error("Unauthorized");
+  }
+  if (!playgroundId.trim() || typeof isFavorite !== "boolean") {
+    throw new Error("Invalid favorite request");
+  }
+
+  const [ownedPlayground] = await db
+    .select({ id: playground.id })
+    .from(playground)
+    .where(
+      and(
+        eq(playground.id, playgroundId),
+        eq(playground.userId, currentUser.id),
+      ),
+    )
+    .limit(1);
+
+  if (!ownedPlayground) {
+    throw new Error("Playground not found");
+  }
+
+  if (isFavorite) {
+    await db
+      .insert(starMark)
+      .values({ userId: currentUser.id, playgroundId })
+      .onConflictDoNothing();
+  } else {
+    await db
+      .delete(starMark)
+      .where(
+        and(
+          eq(starMark.userId, currentUser.id),
+          eq(starMark.playgroundId, playgroundId),
+        ),
+      );
+  }
+
+  revalidatePath("/dashboard");
+  return isFavorite;
 };
 
 //create playground for current user

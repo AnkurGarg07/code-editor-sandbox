@@ -32,7 +32,6 @@ interface PlaygroundData {
   id: string
   name: string
   template: string
-  starred: boolean
 }
 
 const mainLinks = [
@@ -68,11 +67,12 @@ function PlaygroundMenu({ playgrounds }: { playgrounds: PlaygroundData[] }) {
 
 export function DashboardSidebar({
   initialPlaygroundData,
+  favoritePlaygroundData,
 }: {
   initialPlaygroundData: PlaygroundData[]
+  favoritePlaygroundData: PlaygroundData[]
 }) {
   const pathname = usePathname()
-  const starredPlaygrounds = initialPlaygroundData.filter((p) => p.starred)
 
   return (
     <Sidebar
@@ -105,13 +105,12 @@ export function DashboardSidebar({
         <SidebarGroup>
           <SidebarGroupLabel>Starred</SidebarGroupLabel>
           <SidebarGroupAction aria-label="Add starred playground">
-            <HiOutlinePlus aria-hidden="true" />
           </SidebarGroupAction>
           <SidebarGroupContent>
-            {starredPlaygrounds.length === 0 ? (
+            {favoritePlaygroundData.length === 0 ? (
               <SidebarGroupLabel>No starred playgrounds</SidebarGroupLabel>
             ) : (
-              <PlaygroundMenu playgrounds={starredPlaygrounds} />
+              <PlaygroundMenu playgrounds={favoritePlaygroundData} />
             )}
           </SidebarGroupContent>
         </SidebarGroup>

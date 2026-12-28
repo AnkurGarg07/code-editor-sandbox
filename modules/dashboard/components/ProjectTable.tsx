@@ -51,9 +51,11 @@ import {
   Copy,
   Download,
   Eye,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
-import MarkedToggleBtn from "./MarkedToggleBtn";
+import { useRouter } from "next/navigation";
+import { setPlaygroundFavoriteForCurrentUser } from "@/modules/dashboard/actions";
 
 interface ProjectTableProps {
   projects: Project[];
@@ -85,6 +87,10 @@ export default function ProjectTable({
     description: "",
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [favoritePendingProjectId, setFavoritePendingProjectId] = useState<
+    string | null
+  >(null);
+  const router = useRouter();
  
 
   const handleEditClick = (project: Project) => {
@@ -119,7 +125,20 @@ export default function ProjectTable({
   };
 
   const handleMarkasFavorite = async (project: Project) => {
-    //    Write your logic here
+    const isFavorite = !project.isFavorite;
+    setFavoritePendingProjectId(project.id);
+    try {
+      await setPlaygroundFavoriteForCurrentUser(project.id, isFavorite);
+      toast.success(
+        isFavorite ? "Project added to favorites" : "Project removed from favorites",
+      );
+      router.refresh();
+    } catch (error) {
+      toast.error("Failed to update favorite. Please try again.");
+      console.error("Error updating project favorite:", error);
+    } finally {
+      setFavoritePendingProjectId(null);
+    }
   };
 
   const handleDeleteProject = async () => {
@@ -184,16 +203,38 @@ export default function ProjectTable({
             {projects.map((project) => (
               <TableRow key={project.id}>
                 <TableCell className="font-medium">
-                  <div className="flex flex-col">
-                    <Link
-                      href={`/playground/${project.id}`}
-                      className="hover:underline"
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={
+                        project.isFavorite
+                          ? `Remove ${project.name} from favorites`
+                          : `Add ${project.name} to favorites`
+                      }
+                      aria-pressed={project.isFavorite}
+                      disabled={favoritePendingProjectId === project.id}
+                      onClick={() => handleMarkasFavorite(project)}
                     >
-                      <span className="font-semibold">{project.name}</span>
-                    </Link>
-                    <span className="text-sm text-gray-500 line-clamp-1">
-                      {project.description}
-                    </span>
+                      <Star
+                        aria-hidden="true"
+                        className={
+                          project.isFavorite ? "fill-current text-amber-500" : ""
+                        }
+                      />
+                    </Button>
+                    <div className="flex min-w-0 flex-col">
+                      <Link
+                        href={`/playground/${project.id}`}
+                        className="hover:underline"
+                      >
+                        <span className="font-semibold">{project.name}</span>
+                      </Link>
+                      <span className="text-sm text-gray-500 line-clamp-1">
+                        {project.description}
+                      </span>
+                    </div>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -234,12 +275,6 @@ export default function ProjectTable({
                       <span className="sr-only">Open menu</span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
-                      <DropdownMenuItem onClick={() => handleMarkasFavorite(project)}>
-                        {/* <MarkedToggleBtn
-                          isMarked={project.Starmark.length > 0 && project.Starmark[0].isMarked}
-                          onClick={() => handleMarkasFavorite(project)}
-                        /> */}
-                      </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => window.location.assign(`/playground/${project.id}`)}
                       >

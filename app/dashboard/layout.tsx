@@ -7,20 +7,33 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
-import { getAllPlaygroundsForCurrentUser } from "@/modules/dashboard/actions"
+import {
+  getAllPlaygroundsForCurrentUser,
+  getFavoritePlaygroundsForCurrentUser,
+} from "@/modules/dashboard/actions"
 import { DashboardSidebar } from "@/modules/dashboard/components/DashboardSidebar"
 
 async function DashboardSidebarContent() {
-  const playgrounds = await getAllPlaygroundsForCurrentUser()
+  const [playgrounds, favoritePlaygrounds] = await Promise.all([
+    getAllPlaygroundsForCurrentUser(),
+    getFavoritePlaygroundsForCurrentUser(),
+  ])
 
   const sidebarData = playgrounds.map(({ id, name, template }) => ({
     id,
     name,
     template,
-    starred: false, // TODO: use the real starred value from your database
   }))
+  const favoriteSidebarData = favoritePlaygrounds.map(
+    ({ id, name, template }) => ({ id, name, template }),
+  )
 
-  return <DashboardSidebar initialPlaygroundData={sidebarData} />
+  return (
+    <DashboardSidebar
+      initialPlaygroundData={sidebarData}
+      favoritePlaygroundData={favoriteSidebarData}
+    />
+  )
 }
 
 function DashboardSidebarFallback() {
