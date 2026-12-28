@@ -6,9 +6,11 @@ import {
   integer,
   primaryKey,
   uuid,
+  json,
 } from "drizzle-orm/pg-core";
 
 import { relations } from "drizzle-orm";
+import { id } from "date-fns/locale";
 
 // ==========================================
 // ENUMS
@@ -168,7 +170,25 @@ export const starMark = pgTable(
     }),
   ],
 );
+export const templateFile = pgTable("template_file", {
+  id: uuid("id").primaryKey().defaultRandom(),
 
+  content: json("content").notNull(),
+
+  playgroundId: uuid("playgroundId")
+    .notNull()
+    .unique()
+    .references(() => playground.id, {
+      onDelete: "cascade",
+    }),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
 // ==========================================
 // RELATIONS
 // ==========================================
@@ -194,7 +214,17 @@ export const playgroundRelations = relations(playground, ({ one, many }) => ({
     fields: [playground.userId],
     references: [users.id],
   }),
+
   starMarks: many(starMark),
+
+  templateFile: one(templateFile),
+}));
+
+export const templateFileRelations = relations(templateFile, ({ one }) => ({
+  playground: one(playground, {
+    fields: [templateFile.playgroundId],
+    references: [playground.id],
+  }),
 }));
 
 // Star mark relations
