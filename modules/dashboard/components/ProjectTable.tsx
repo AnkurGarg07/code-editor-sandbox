@@ -57,13 +57,12 @@ import MarkedToggleBtn from "./MarkedToggleBtn";
 
 interface ProjectTableProps {
   projects: Project[];
-//   onUpdateProject?: (
-//     id: string,
-//     data: { title: string; description: string }
-//   ) => Promise<void>;
-//   onDeleteProject?: (id: string) => Promise<void>;
-//   onDuplicateProject?: (id: string) => Promise<void>;
-  
+  onUpdateProject?: (
+    id: string,
+    data: { title: string; description: string }
+  ) => Promise<void>;
+  onDeleteProject?: (id: string) => Promise<void>;
+  onDuplicateProject?: (id: string) => Promise<void>;
 }
 
 interface EditProjectData {
@@ -73,9 +72,9 @@ interface EditProjectData {
 
 export default function ProjectTable({
   projects,
-//   onUpdateProject,
-//   onDeleteProject,
-//   onDuplicateProject,
+  onUpdateProject,
+  onDeleteProject,
+  onDuplicateProject,
 
 }: ProjectTableProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -89,12 +88,34 @@ export default function ProjectTable({
  
 
   const handleEditClick = (project: Project) => {
+    setSelectedProject(project);
+    setEditData({
+      title: project.name,
+      description: project.description ?? "",
+    });
+    setEditDialogOpen(true);
   };
 
   const handleDeleteClick = async (project: Project) => {
+    setSelectedProject(project);
+    setDeleteDialogOpen(true);
+
   };
 
   const handleUpdateProject = async () => {
+    if (!selectedProject || !onUpdateProject) return;
+
+    setIsLoading(true);
+    try {
+      await onUpdateProject(selectedProject.id, editData);
+      setEditDialogOpen(false);
+      toast.success("Project updated successfully!");
+    } catch (error) {
+      toast.error("Failed to update project. Please try again.");
+      console.error("Error updating project:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleMarkasFavorite = async (project: Project) => {
@@ -102,20 +123,53 @@ export default function ProjectTable({
   };
 
   const handleDeleteProject = async () => {
+    if (!selectedProject || !onDeleteProject) return;
 
+    setIsLoading(true);
+    try {
+      await onDeleteProject(selectedProject.id);
+      setDeleteDialogOpen(false);
+      toast.success("Project deleted successfully!");
+    } catch (error) {
+      toast.error("Failed to delete project. Please try again.");
+      console.error("Error deleting project:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleDuplicateProject = async (project: Project) => {
+    if (!selectedProject || !onDuplicateProject) return;
+    setIsLoading(true);
+    try{
+      await onDuplicateProject(project.id);
+      toast.success("Project duplicated successfully!");
+    }
+    catch (error) {
+      toast.error("Failed to duplicate project. Please try again.");
+      console.error("Error duplicating project:", error);
+    }
+    finally{
+      setIsLoading(false)
+    }
    
   };
 
   const copyProjectUrl = (projectId: string) => {
-    
+    const url= `${window.location.origin}/playground/${projectId}`;
+    navigator.clipboard.writeText(url)
+      .then(() => {
+        toast.success("Project URL copied to clipboard!");
+      })
+      .catch((error) => {
+        toast.error("Failed to copy URL. Please try again.");
+        console.error("Error copying URL:", error);
+      });
   };
 
   return (
     <>
-      <div className="border rounded-lg overflow-hidden">
+      <div className="border rounded-lg overflow-hidden w-full">
         <Table>
           <TableHeader>
             <TableRow>
@@ -123,7 +177,7 @@ export default function ProjectTable({
               <TableHead>Template</TableHead>
               <TableHead>Created</TableHead>
               <TableHead>User</TableHead>
-              <TableHead className="w-[50px]">Actions</TableHead>
+              <TableHead className="w-12.5">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -171,11 +225,13 @@ export default function ProjectTable({
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
-                    <DropdownMenuTrigger>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Open menu</span>
-                      </Button>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button variant="ghost" size="icon" className="h-8 w-8" />
+                      }
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                      <span className="sr-only">Open menu</span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuItem onClick={() => handleMarkasFavorite(project)}>

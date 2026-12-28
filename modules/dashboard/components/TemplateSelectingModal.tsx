@@ -12,17 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-
-type TemplateId = "REACT" | "NEXTJS" | "EXPRESS" | "HONO" | "VUE" | "ANGULAR";
-
-type Technology = {
-  id: TemplateId;
-  name: string;
-  type: "Frontend" | "Backend" | "Full stack";
-  description: string;
-  color: string;
-  features: string[];
-};
+import type { projectData, Technology } from "@/modules/dashboard/types";
 
 const technologies: Technology[] = [
   {
@@ -152,18 +142,13 @@ function TechnologyDialog({ open, onClose, onSelect }: PickerProps) {
   );
 }
 
-export type NewProject = {
-  name: string;
-  description: string;
-  template: TemplateId;
-};
 
 type DetailsProps = {
   tech: Technology | null;
   open: boolean;
   onBack: () => void;
   onClose: () => void;
-  onInitialize: (project: NewProject) => void | Promise<void>;
+  onInitialize: (project: projectData) => void | Promise<void>;
 };
 
 function DetailsDialog({
@@ -271,7 +256,7 @@ function DetailsDialog({
 type ModalProps = {
   open: boolean;
   onClose: () => void;
-  onInitialize: (p: NewProject) => void | Promise<void>;
+  onInitialize: (project: projectData) => void | Promise<void>;
 };
 
 export function TemplateSelectingModal(props: ModalProps) {
