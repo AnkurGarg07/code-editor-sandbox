@@ -9,12 +9,12 @@ import {
 } from "react-icons/si";
 
 const technologyIconMap: Record<string, IconType> = {
-  React: SiReact,
-  Vue: SiVuedotjs,
-  Angular: SiAngular,
-  Express: SiExpress,
-  Hono: SiHono,
-  NextJs: SiNextdotjs,
+  REACT: SiReact,
+  VUE: SiVuedotjs,
+  ANGULAR: SiAngular,
+  EXPRESS: SiExpress,
+  HONO: SiHono,
+  NEXTJS: SiNextdotjs,
 };
 
 export default technologyIconMap;
