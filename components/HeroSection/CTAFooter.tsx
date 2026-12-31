@@ -11,6 +11,7 @@ export function CtaFooter() {
         Make it yours.
       </h2>
       <Button
+        nativeButton={false}
         render={<Link href={routes.start} />}
         className="h-14 rounded-full bg-[#c6f24e] px-8 font-bold text-black hover:bg-[#b4e236]"
       >
