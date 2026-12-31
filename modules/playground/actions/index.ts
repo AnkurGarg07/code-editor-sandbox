@@ -14,6 +14,7 @@ export const getPlaygroundById = async (id: string) => {
     const playgroundData = await db.query.playground.findFirst({
       where: eq(playground.id, id),
       columns: {
+        id: true,
         name: true,
       },
       with: {
@@ -27,8 +28,8 @@ export const getPlaygroundById = async (id: string) => {
 
     return playgroundData ?? null;
   } catch (error) {
-    console.log("getPlaygroundById error:", error);
-    return null;
+    console.error("getPlaygroundById error:", error);
+    throw error;
   }
 };
 
