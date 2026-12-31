@@ -1,14 +1,10 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
 
 import type { TemplateFolder } from "../lib/path-to-json";
 import { getPlaygroundById, SaveUpdatedCode } from "../actions";
 
-interface PlaygroundData {
-  id: string;
-  name?: string;
-  [key: string]: any;
-}
+type PlaygroundData = NonNullable<Awaited<ReturnType<typeof getPlaygroundById>>>;
 
 interface UsePlaygroundReturn {
   playgroundData: PlaygroundData | null;
@@ -26,6 +22,7 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
   const [templateData, setTemplateData] = useState<TemplateFolder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadedId = useRef<string | null>(null);
 
   const loadPlayground = useCallback(async () => {
     if (!id) return;
@@ -35,19 +32,29 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
       setError(null);
 
       const data = await getPlaygroundById(id);
+      if (!data) {
+        throw new Error(`Playground not found: ${id}`);
+      }
 
-      //   @ts-ignore
       setPlaygroundData(data);
       const rawContent = data?.templateFile?.content;
 
-      if (typeof rawContent === "string") {
-        const parsedContent = JSON.parse(rawContent);
-        setTemplateData(parsedContent);
-        toast.success("playground loaded successfully");
-        return;
+      if (rawContent !== null && rawContent !== undefined) {
+        const parsedContent =
+          typeof rawContent === "string" ? JSON.parse(rawContent) : rawContent;
+        if (
+          typeof parsedContent === "object" &&
+          parsedContent !== null &&
+          "folderName" in parsedContent &&
+          typeof parsedContent.folderName === "string" &&
+          "items" in parsedContent &&
+          Array.isArray(parsedContent.items)
+        ) {
+          setTemplateData(parsedContent);
+          toast.success("playground loaded successfully");
+          return;
+        }
       }
-
-      //   load template from api if not in saved content
 
       const res = await fetch(`/api/template/${id}`);
 
@@ -55,19 +62,23 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
 
       const templateRes = await res.json();
 
+      let loadedTemplateData: TemplateFolder;
       if (templateRes.templateJson && Array.isArray(templateRes.templateJson)) {
-        setTemplateData({
+        loadedTemplateData = {
           folderName: "Root",
           items: templateRes.templateJson,
-        });
+        };
       } else {
-        setTemplateData(
-          templateRes.templateJson || {
+        loadedTemplateData = templateRes.templateJson || {
             folderName: "Root",
             items: [],
-          }
-        );
+          };
       }
+      setTemplateData(loadedTemplateData);
+      setPlaygroundData({
+        ...data,
+        templateFile: { content: loadedTemplateData },
+      });
       toast.success("Template loaded successfully");
     } catch (error) {
       console.error("Error loading playground:", error);
@@ -78,26 +89,28 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
     }
   }, [id]);
 
-
-
-  const saveTemplateData = useCallback(async(data:TemplateFolder)=>{
+  const saveTemplateData = useCallback(async (data: TemplateFolder) => {
     try {
-          await SaveUpdatedCode(id, data);
+      await SaveUpdatedCode(id, data);
       setTemplateData(data);
+      setPlaygroundData((current) =>
+        current ? { ...current, templateFile: { content: data } } : current
+      );
       toast.success("Changes saved successfully");
     } catch (error) {
-         console.error("Error saving template data:", error);
+      console.error("Error saving template data:", error);
       toast.error("Failed to save changes");
       throw error;
     }
-  },[id])
+  }, [id]);
 
+  useEffect(() => {
+    if (loadedId.current === id) return;
+    loadedId.current = id;
+    void loadPlayground();
+  }, [id, loadPlayground]);
 
-  useEffect(()=>{
-    loadPlayground()
-  },[loadPlayground])
-
-    return {
+  return {
     playgroundData,
     templateData,
     isLoading,
