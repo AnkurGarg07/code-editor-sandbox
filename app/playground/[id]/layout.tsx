@@ -7,7 +7,7 @@ export default function PlaygroundLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="dark playground-theme text-foreground h-svh min-h-0 overflow-hidden">
       {children}
     </SidebarProvider>
   );

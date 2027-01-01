@@ -122,6 +122,37 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+.playground-theme {
+  color-scheme: dark;
+  --hero-background: #0d1117;
+  --background: #0d1117;
+  --foreground: #e6edf3;
+  --card: #161b22;
+  --card-foreground: #e6edf3;
+  --popover: #161b22;
+  --popover-foreground: #e6edf3;
+  --primary: #264f78;
+  --primary-foreground: #f0f6fc;
+  --secondary: #21262d;
+  --secondary-foreground: #e6edf3;
+  --muted: #21262d;
+  --muted-foreground: #7d8590;
+  --accent: #21262d;
+  --accent-foreground: #e6edf3;
+  --destructive: #f85149;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #6e7681;
+  --sidebar: #0d1117;
+  --sidebar-foreground: #e6edf3;
+  --sidebar-primary: #264f78;
+  --sidebar-primary-foreground: #f0f6fc;
+  --sidebar-accent: #21262d;
+  --sidebar-accent-foreground: #e6edf3;
+  --sidebar-border: #30363d;
+  --sidebar-ring: #6e7681;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
