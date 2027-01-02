@@ -86,17 +86,7 @@ export const useFileExplorer = create<FileExplorerState>((set, get) => ({
 
   setTemplateData: (data) => set({ templateData: data }),
   setPlaygroundId(id) {
-    set((state) =>
-      state.playgroundId === id
-        ? state
-        : {
-            playgroundId: id,
-            templateData: null,
-            openFiles: [],
-            activeFileId: null,
-            editorContent: "",
-          },
-    );
+    set({ playgroundId: id });
   },
   setEditorContent: (content) => set({ editorContent: content }),
   setOpenFiles: (files) => set({ openFiles: files }),
