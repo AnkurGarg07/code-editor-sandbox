@@ -27,17 +27,24 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play } from "next/font/google";
 import { PlaygroundEditor } from "@/modules/playground/components/playground-editor";
+import { useWebContainer } from "@/modules/webContainers/hooks/useWebContainer";
+import { WebContainerPreview } from "@/modules/webContainers/components/webcontainer-preview";
 
 export default function PlaygroundClient({ id }: { id: string }) {
-  const { playgroundData, templateData, isLoading, error } = usePlayground(id);
+  const { playgroundData, templateData } = usePlayground(id);
+  const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+  const {
+    serverUrl,
+    isLoading: containerLoading,
+    error: containerError,
+    instance,
+  } = useWebContainer(id);
   // const [activeFile, setActiveFile] = useState<TemplateFile | undefined>();
   const {
     setTemplateData,
     setActiveFileId,
     setPlaygroundId,
-    setOpenFiles,
     activeFileId,
     closeAllFiles,
     closeFile,
@@ -141,8 +148,10 @@ export default function PlaygroundClient({ id }: { id: string }) {
                   }
                 />
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => {}}>
-                    Preview
+                  <DropdownMenuItem
+                    onClick={() => setIsPreviewVisible(!isPreviewVisible)}
+                  >
+                    {isPreviewVisible ? "Hide Preview" : "Preview"}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={closeAllFiles}>
@@ -154,71 +163,101 @@ export default function PlaygroundClient({ id }: { id: string }) {
           </div>
         </header>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          {openFiles.length > 0 ? (
+          {openFiles.length > 0 || isPreviewVisible ? (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="border-b bg-muted/30">
-                <Tabs
-                  value={activeFileId || ""}
-                  onValueChange={setActiveFileId}
-                >
-                  <div className="flex items-center justify-between px-4 py-2">
-                    <TabsList className="h-8 bg-transparent p-0">
-                      {openFiles.map((file) => (
-                        <TabsTrigger
-                          key={file.id}
-                          value={file.id}
-                          className="relative h-8 px-3 data-[state=active]:bg-background data-[state=active]:shadow-sm group"
-                        >
-                          <div className="flex items-center gap-2">
-                            <FileText className="h-3 w-3" />
-                            <span>
-                              {file.filename}.{file.fileExtension}
-                            </span>
-                            {file.hasUnsavedChanges && (
-                              <span className="h-2 w-2 rounded-full bg-orange-500" />
-                            )}
-                            <span
-                              className="ml-2 h-4 w-4 hover:bg-destructive hover:text-destructive-foreground rounded-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                closeFile(file.id);
-                              }}
-                            >
-                              <X className="h-3 w-3" />
-                            </span>
-                          </div>
-                        </TabsTrigger>
-                      ))}
-                    </TabsList>
+              {openFiles.length > 0 && (
+                <div className="border-b bg-muted/30">
+                  <Tabs
+                    value={activeFileId || ""}
+                    onValueChange={setActiveFileId}
+                  >
+                    <div className="flex items-center justify-between px-4 py-2">
+                      <TabsList className="h-8 bg-transparent p-0">
+                        {openFiles.map((file) => (
+                          <TabsTrigger
+                            key={file.id}
+                            value={file.id}
+                            className="relative h-8 px-3 data-[state=active]:bg-background data-[state=active]:shadow-sm group"
+                          >
+                            <div className="flex items-center gap-2">
+                              <FileText className="h-3 w-3" />
+                              <span>
+                                {file.filename}.{file.fileExtension}
+                              </span>
+                              {file.hasUnsavedChanges && (
+                                <span className="h-2 w-2 rounded-full bg-orange-500" />
+                              )}
+                              <span
+                                className="ml-2 h-4 w-4 hover:bg-destructive hover:text-destructive-foreground rounded-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  closeFile(file.id);
+                                }}
+                              >
+                                <X className="h-3 w-3" />
+                              </span>
+                            </div>
+                          </TabsTrigger>
+                        ))}
+                      </TabsList>
 
-                    {openFiles.length > 1 && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={closeAllFiles}
-                        className="h-6 px-2 text-xs"
-                      >
-                        Close All
-                      </Button>
-                    )}
-                  </div>
-                </Tabs>
-              </div>
+                      {openFiles.length > 1 && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={closeAllFiles}
+                          className="h-6 px-2 text-xs"
+                        >
+                          Close All
+                        </Button>
+                      )}
+                    </div>
+                  </Tabs>
+                </div>
+              )}
               <div className="min-h-0 flex-1 overflow-hidden">
                 <ResizablePanelGroup>
-                  <ResizablePanel defaultSize={ 100}>
-                    <PlaygroundEditor
-                      activeFile={activeFile}
+                  <ResizablePanel
+                    defaultSize={isPreviewVisible ? "50%" : "100%"}
+                  >
+                    {openFiles.length > 0 ? (
+                      <PlaygroundEditor
+                        activeFile={activeFile}
                         content={activeFile?.content || ""}
-                        onContentChange={()=>{}}
-                        
-                    />
+                        onContentChange={() => {}}
+                      />
+                    ) : (
+                      <div className="flex h-full flex-col items-center justify-center gap-4 text-muted-foreground">
+                        <FileText className="h-16 w-16 text-muted-foreground" />
+                        <div className="text-center">
+                          <p className="text-lg font-medium">No files open</p>
+                          <p className="text-sm text-muted-foreground">
+                            Select a file from the sidebar to start editing
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </ResizablePanel>
+                  {isPreviewVisible && templateData && (
+                    <>
+                      <ResizableHandle />
+                      <ResizablePanel defaultSize="50%">
+                        <WebContainerPreview
+                          key={id}
+                          templateData={templateData}
+                          instance={instance}
+                          isLoading={containerLoading}
+                          error={containerError}
+                          serverUrl={serverUrl}
+                        />
+                      </ResizablePanel>
+                    </>
+                  )}
                 </ResizablePanelGroup>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col h-full items-center justify-center text-muted-foreground gap-4">
+            <div className="flex h-full flex-col items-center justify-center gap-4 text-muted-foreground">
               <FileText className="h-16 w-16 text-muted-foreground" />
               <div className="text-center">
                 <p className="text-lg font-medium">No files open</p>
@@ -229,12 +268,6 @@ export default function PlaygroundClient({ id }: { id: string }) {
             </div>
           )}
         </div>
-        <main className="shrink-0 flex flex-col gap-1 border-t px-4 py-2 text-xs">
-          <h1>{playgroundData?.name || "Playground"}</h1>
-          <p>id: {id}</p>
-          {isLoading && <p aria-live="polite">Loading playground...</p>}
-          {error && <p role="alert">{error}</p>}
-        </main>
       </SidebarInset>
     </>
   );
