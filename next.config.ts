@@ -18,8 +18,27 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+   async headers() {
+    return [
+      {
+        // Apply to all routes
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin',
+          },
+          {
+            key: 'Cross-Origin-Embedder-Policy',
+            value: 'require-corp',
+          },
+        ],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
+  reactStrictMode:false,
   turbopack: {
     rules: {
       "*.css": {
