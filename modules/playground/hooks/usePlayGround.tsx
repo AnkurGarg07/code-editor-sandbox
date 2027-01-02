@@ -23,15 +23,22 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const loadedId = useRef<string | null>(null);
+  const loadGeneration = useRef(0);
 
   const loadPlayground = useCallback(async () => {
     if (!id) return;
 
+    const generation = ++loadGeneration.current;
+    const isCurrentLoad = () => loadGeneration.current === generation;
+
     try {
       setIsLoading(true);
       setError(null);
+      setPlaygroundData(null);
+      setTemplateData(null);
 
       const data = await getPlaygroundById(id);
+      if (!isCurrentLoad()) return;
       if (!data) {
         throw new Error(`Playground not found: ${id}`);
       }
@@ -57,10 +64,12 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
       }
 
       const res = await fetch(`/api/template/${id}`);
+      if (!isCurrentLoad()) return;
 
       if (!res.ok) throw new Error(`Failed to load template: ${res.status}`);
 
       const templateRes = await res.json();
+      if (!isCurrentLoad()) return;
 
       let loadedTemplateData: TemplateFolder;
       if (templateRes.templateJson && Array.isArray(templateRes.templateJson)) {
@@ -81,11 +90,14 @@ export const usePlayground = (id: string): UsePlaygroundReturn => {
       });
       toast.success("Template loaded successfully");
     } catch (error) {
+      if (!isCurrentLoad()) return;
       console.error("Error loading playground:", error);
       setError("Failed to load playground data");
       toast.error("Failed to load playground data");
     } finally {
-      setIsLoading(false);
+      if (isCurrentLoad()) {
+        setIsLoading(false);
+      }
     }
   }, [id]);
 
